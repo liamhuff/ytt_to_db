@@ -55,7 +55,6 @@ transcript.py         # fetch a single video's transcript
 youtube_utils.py      # get video IDs from a channel
 backend/
   init_db.py          # SQLite schema (FTS5 full-text search)
-  ingest.py           # bulk-load transcript files (optional)
   fetch_metadata.py   # enrich videos with titles/thumbnails
   main.py             # FastAPI server + frontend
 frontend/
