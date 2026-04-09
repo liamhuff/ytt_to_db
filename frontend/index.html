@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Transcript Archive</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="app">
+    <header>
+      <h1>Transcript Archive</h1>
+      <div id="search-bar">
+        <input
+          id="search-input"
+          type="text"
+          placeholder="Search by keyword or video ID…"
+          autocomplete="off"
+        />
+        <button id="search-btn">Search</button>
+        <button id="clear-btn" class="secondary">Clear</button>
+      </div>
+      <div id="total-count"></div>
+    </header>
+
+    <main>
+      <!-- Left: list panel -->
+      <aside id="list-panel">
+        <div id="list-header"></div>
+        <ul id="video-list"></ul>
+        <div id="pagination">
+          <button id="prev-btn" disabled>← Prev</button>
+          <span id="page-indicator"></span>
+          <button id="next-btn">Next →</button>
+        </div>
+      </aside>
+
+      <!-- Right: transcript viewer -->
+      <section id="viewer">
+        <div id="viewer-placeholder">
+          <p>Select a video from the list to read its transcript.</p>
+        </div>
+        <div id="viewer-content" hidden>
+          <div id="viewer-header">
+            <div id="viewer-header-top">
+              <h2 id="viewer-title"></h2>
+              <a id="viewer-yt-link" target="_blank" rel="noopener">Watch on YouTube ↗</a>
+            </div>
+            <div id="viewer-meta"></div>
+          </div>
+          <div id="transcript-lines"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

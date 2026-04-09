@@ -1,0 +1,22 @@
+# Environment
+.env
+
+# Data — never commit transcripts or the database
+transcripts/
+*.db
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+
+# OS
+.DS_Store
