@@ -1,15 +1,10 @@
-# TranscriptsOS
+# YTTranscriptsDB
 
-Turn any YouTube channel into a searchable transcript database.
-
-## How it works
-
-1. **Scrape** — fetch transcripts for every video in a channel and save them as flat text files
-2. **Ingest** — load those files into a local SQLite database with full-text search
-3. **Enrich** — pull titles, thumbnails, and metadata from YouTube
-4. **Serve** — browse and search transcripts through a web UI
+Turn any YouTube channel into a searchable transcript database website -- Open Source!
 
 ## Setup
+
+**Requirements:** Python 3.10+, SQLite (included with Python)
 
 ```bash
 pip install -r requirements.txt
@@ -19,7 +14,7 @@ You need a [Webshare](https://webshare.io) proxy account. Pass credentials direc
 
 ## Usage
 
-### 1. Scrape transcripts
+### 1. Scrape transcripts into SQLite
 
 ```bash
 python main.py <channel_id> \
@@ -27,72 +22,44 @@ python main.py <channel_id> \
   --proxy-password YOUR_PASSWORD
 ```
 
+The channel ID is the `UC...` string from the channel URL. This fetches every video's transcript and writes it directly into `backend/transcripts.db`.
+
 Options:
-- `--out-dir` — output directory (default: `transcripts/`)
+
+- `--db` — custom database path (default: `backend/transcripts.db`)
 - `--sleep` — seconds between requests (default: `2`)
 
-The channel ID is the `UC...` string from the channel URL.
-
-### 2. Ingest into SQLite
-
-```bash
-cd backend
-python ingest.py
-# or specify a custom directory:
-python ingest.py --transcripts-dir ../transcripts
-```
-
-### 3. Fetch video metadata
+### 2. Fetch video metadata (titles, thumbnails, etc.)
 
 ```bash
 cd backend
 python fetch_metadata.py <channel_id>
-# re-fetch everything:
-python fetch_metadata.py <channel_id> --force
 ```
 
-### 4. Start the API + UI
+This enriches the database with titles, thumbnails, duration, and view counts. Use `--force` to re-fetch everything.
+
+### 3. Start the website
 
 ```bash
 cd backend
 uvicorn main:app --reload
 ```
 
-Open [http://localhost:8000](http://localhost:8000).
-
-### (Optional) Migrate to PostgreSQL
-
-If you want to move from SQLite to a hosted Postgres database (e.g. [Neon](https://neon.tech)):
-
-```bash
-cd backend
-python migrate_to_neon.py postgresql://user:password@host/db
-```
+Open [http://localhost:8000](http://localhost:8000) to browse and search all transcripts.
 
 ## Project structure
 
 ```
-main.py               # scraper CLI
-transcript.py         # transcript fetching via youtube-transcript-api
-youtube_utils.py      # get video IDs from a channel via scrapetube
+main.py               # scraper — channel transcripts → SQLite
+transcript.py         # fetch a single video's transcript
+youtube_utils.py      # get video IDs from a channel
 backend/
-  init_db.py          # SQLite schema
-  ingest.py           # load transcript files into the DB
+  init_db.py          # SQLite schema (FTS5 full-text search)
+  ingest.py           # bulk-load transcript files (optional)
   fetch_metadata.py   # enrich videos with titles/thumbnails
-  main.py             # FastAPI server
-  migrate_to_neon.py  # migrate SQLite → PostgreSQL
+  main.py             # FastAPI server + frontend
 frontend/
   index.html
   app.js
   style.css
 ```
-
-## API
-
-| Endpoint | Description |
-|---|---|
-| `GET /api/transcripts` | Paginated list of all videos |
-| `GET /api/transcripts/count` | Total video count |
-| `GET /api/transcripts/{video_id}` | Full transcript for one video |
-| `GET /api/search?q=...` | Full-text search across all transcripts |
-| `GET /api/search?video_id=...` | Look up a specific video |
